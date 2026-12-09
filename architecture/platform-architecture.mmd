@@ -1,0 +1,28 @@
+flowchart TB
+  subgraph Delivery
+    GH[GitHub] --> GHA[GitHub Actions]
+    GHA --> ECR[Container Registry]
+    GH --> Argo[Argo CD]
+  end
+  subgraph AWS
+    VPC[VPC: public and private subnets]
+    EKS[EKS control plane]
+    Nodes[Managed node group]
+    VPC --> EKS --> Nodes
+  end
+  Argo --> EKS
+  ECR --> Nodes
+  subgraph Platform
+    Ingress[Ingress / Gateway]
+    App[Demo API]
+    Mesh[Optional Istio]
+    Ingress --> Mesh --> App
+    Prom[Prometheus]
+    Graf[Grafana]
+    Loki[Loki]
+    App --> Prom
+    App --> Loki
+    Prom --> Graf
+    Loki --> Graf
+  end
+  Nodes --> Ingress
